@@ -113,7 +113,8 @@
     "restartPolicyMaxRetries": 10
    },
    "source": {
-    "image": "ghcr.io/fluxerapp/fluxer-api:2026.1004.160619"
+    "repo": "https://github.com/two-workspaces/fluxer",
+    "rootDirectory": "/api"
    },
    "networking": {
     "serviceDomains": {}
@@ -432,7 +433,8 @@
     "restartPolicyMaxRetries": 10
    },
    "source": {
-    "image": "ghcr.io/fluxerapp/fluxer-api:2026.1004.160619"
+    "repo": "https://github.com/two-workspaces/fluxer",
+    "rootDirectory": "/api"
    },
    "networking": {
     "serviceDomains": {}

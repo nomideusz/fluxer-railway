@@ -6,7 +6,7 @@
 
 ## About Hosting Fluxer
 
-Upstream's self-hosting setup is about 25 containers. This template collapses it into 13 Railway services while keeping each upstream image unchanged:
+Upstream's self-hosting setup is about 25 containers. This template collapses it into 13 Railway services on upstream's own images, with a newer Node.js added to the API image:
 
 - **One public edge.** The `Fluxer` service is a Caddy server built on upstream's `fluxer-static` image. It serves the web client's assets itself and path-routes `/api`, `/gateway` (WebSocket), `/media` and `/admin` to the other services over Railway's private network. Only this service has a public domain.
 - **Core services.** These run from the official `ghcr.io/fluxerapp/*` images:
@@ -22,8 +22,8 @@ Upstream's self-hosting setup is about 25 containers. This template collapses it
   - Valkey 9
   - NATS 2.14 with JetStream
   - Meilisearch 1.53 for message search
-  - SeaweedFS 4.47, the S3 store for attachments and avatars. Its first boot creates Fluxer's four buckets and an S3 identity with a generated key.
-- **Pinned versions.** Every Fluxer image is pinned to the build that upstream's `v1` tag pointed to on 2026-10-05, so a redeploy never pulls an untested release.
+  - SeaweedFS 4.59, the S3 store for attachments and avatars. Its first boot creates Fluxer's four buckets and an S3 identity with a generated key.
+- **Pinned versions.** Every Fluxer image is pinned to the build that upstream's `v1` tag pointed to on 2026-10-05, so a redeploy never pulls an untested release. `api` and `worker` run that build with Node.js 26.15.1 instead of its own 26.10.0, which has a critical security hole (CVE-2026-143945).
 - **Generated secrets.** Every signing key, RPC token, cookie and password is generated at deploy time, including:
   - the sudo, gateway, media-proxy, upload-relay and admin secrets
   - the Erlang cookie
@@ -44,7 +44,7 @@ Upstream's self-hosting setup is about 25 containers. This template collapses it
 - Valkey 9 (included, private network only)
 - NATS 2.14 with JetStream (included, private network only)
 - Meilisearch 1.53 (included, private network only)
-- SeaweedFS 4.47, S3-compatible (included, private network only)
+- SeaweedFS 4.59, S3-compatible (included, private network only)
 
 ### Deployment Dependencies
 

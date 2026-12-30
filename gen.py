@@ -9,15 +9,15 @@ don't count), so roots must sit on a service with no app deps, or deploys deadlo
 """
 import json, uuid
 
-REPO = "https://github.com/nomideusz/fluxer-railway"
+REPO = "https://github.com/two-workspaces/fluxer"
 GH = "ghcr.io/fluxerapp"
 TAG = {  # = what the floating `v1` tag pointed at on 2026-10-05
-    "api": "2026.1004.160619", "gateway": "2026.1004.10845", "media-proxy": "2026.1003.110721",
+    "gateway": "2026.1004.10845", "media-proxy": "2026.1003.110721",
     "app-proxy-self-hosted": "2026.1004.174950", "admin": "2026.1003.122521",
 }
 ALNUM = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 HEX = "0123456789abcdef"
-ICON = "https://raw.githubusercontent.com/nomideusz/fluxer-railway/main/icon.svg"
+ICON = "https://raw.githubusercontent.com/two-workspaces/fluxer/main/icon.svg"
 
 def sid(name): return str(uuid.uuid5(uuid.NAMESPACE_URL, f"fluxer-railway/{name}"))
 def secret(n, cs=ALNUM): return f'${{{{secret({n}, "{cs}")}}}}'
@@ -139,7 +139,7 @@ services = [
         "APP_UPSTREAM": v(f"{priv('app-proxy')}:8080", "app-proxy upstream"),
         **ROOT,
     }, health="/_health", domain=True),
-    svc("api", ICON, img("api"), {k: {**x, "defaultValue": x["defaultValue"].replace("${{api.", "${{")}
+    svc("api", ICON, repo("api"), {k: {**x, "defaultValue": x["defaultValue"].replace("${{api.", "${{")}
         for k, x in common().items()} | {
         "FLUXER_VAPID_SEED": v("${{Fluxer.FLUXER_VAPID_SEED}}", "Seed for the derived VAPID keypair"),
         "FLUXER_BOOT_JS": v("${{Fluxer.FLUXER_BOOT_JS}}", "Boot shim"),
@@ -148,7 +148,7 @@ services = [
         "FLUXER_POSTGRES_MAX_CONNECTIONS": v("20", "Postgres pool size"),
         "FLUXER_API_PRESIGNED_ATTACHMENT_UPLOADS_ENABLED": v("true", "Presigned attachment uploads")},
         start=node_start("AppEntrypoint.js"), health="/_health"),
-    svc("worker", ICON, img("api"), common(
+    svc("worker", ICON, repo("api"), common(
         FLUXER_VAPID_SEED=v("${{Fluxer.FLUXER_VAPID_SEED}}", "Seed for the derived VAPID keypair"),
         FLUXER_BOOT_JS=v("${{Fluxer.FLUXER_BOOT_JS}}", "Boot shim"),
         SVC_DEPENDENCY=SVC_DEP,

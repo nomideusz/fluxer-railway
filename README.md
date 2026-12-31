@@ -54,7 +54,7 @@ Upstream's self-hosting setup is about 25 containers. This template collapses it
 
 ### Implementation Details
 
-**Register your account straight away.** Open the `Fluxer` service's domain and click Register. Registration is open on a new instance, and the first account becomes the instance admin. To stop anyone else signing up, change the registration mode in the instance settings of the admin panel at `/admin`.
+**Register and finish the setup wizard before you share the address.** Open the `Fluxer` service's domain and click Register. The first account becomes the instance admin. Then complete the setup wizard straight away: until it is finished, anyone else who registers can finish it instead and become an admin too. Registration is open on a new instance, so choose in the wizard who may sign up. You can change that later in the instance settings of the admin panel at `/admin`.
 
 **Text chat only.** Railway services can't receive UDP, so voice and video (LiveKit) are disabled with `FLUXER_LIVEKIT_ENABLED=false`. Push notifications are off too. Everything else works through the web client: communities, channels, DMs, uploads and search.
 
@@ -65,6 +65,18 @@ Upstream's self-hosting setup is about 25 containers. This template collapses it
 **Back up the secrets.** The root secrets live on the `Fluxer` service's Variables tab. Changing them later logs everyone out or breaks existing upload links, so copy them into your password manager and leave them unchanged.
 
 **Resources.** In testing the whole stack used about 1.3 GB of RAM at idle and peaked at about 1.5 GB. The largest services were `api` (about 320 MB), Meilisearch (300 MB), `worker` (200 MB) and `gateway` (130 MB). Use the Hobby plan or above; the stack doesn't fit the Trial plan.
+
+### Update a Deploy Made Before 31 December 2026
+
+On those deploys, the `api` and `worker` services run upstream's image with Node.js 26.10.0, which has a critical security hole (CVE-2026-143945: anyone can run code on the server without signing in). Railway doesn't offer an update for these two, so switch them to this repo's build by hand. Accounts, messages and files stay. With the [Railway CLI](https://docs.railway.com/cli), run these in a terminal:
+
+1. `railway link`, and choose your Fluxer project.
+2. `railway environment edit --service-config api source.rootDirectory /api`, and apply the change when it asks.
+3. `railway service source connect --repo two-workspaces/fluxer --branch main --service api`
+4. Repeat steps 2 and 3 with `worker` in place of `api`. The root directory stays `/api`.
+5. Once both have deployed, their latest deployment shows a commit from this repo instead of an image name.
+
+Set the root directory first. Without it the build fails, although the old version keeps running. The same two settings are in the dashboard under each service's Settings > Source: Root Directory and Connect Repo.
 
 ## Why Deploy Fluxer on Railway?
 

@@ -54,7 +54,9 @@ Upstream's self-hosting setup is about 25 containers. This template collapses it
 
 ### Implementation Details
 
-**Register and finish the setup wizard before you share the address.** Open the `Fluxer` service's domain and click Register. The first account becomes the instance admin. Then complete the setup wizard straight away: until it is finished, anyone else who registers can finish it instead and become an admin too. Registration is open on a new instance, so choose in the wizard who may sign up. You can change that later in the instance settings of the admin panel at `/admin`.
+**Register before you share the address.** Open the `Fluxer` service's domain and click Register. The first account becomes the instance admin, so make sure it's yours. Registration is open on a new instance. To change who may sign up, sign in to the admin panel at `/admin` and open the instance settings.
+
+**No setup wizard.** Fluxer's own setup wizard lets any member finish it and become an admin, so this template skips it with `FLUXER_INSTANCE_SETUP_CONFIGURED=true` on `api` and `worker`. Every setting in it is also in the admin panel. If you deployed before 1 January 2027 and never finished the wizard, sign in and finish it now, then check in the admin panel that you are the only admin.
 
 **Text chat only.** Railway services can't receive UDP, so voice and video (LiveKit) are disabled with `FLUXER_LIVEKIT_ENABLED=false`. Push notifications are off too. Everything else works through the web client: communities, channels, DMs, uploads and search.
 

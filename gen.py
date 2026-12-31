@@ -129,6 +129,10 @@ def repo(d): return {"repo": REPO, "rootDirectory": f"/{d}"}
 def common(**extra):
     return {**COMMON, **{k: (x if isinstance(x, dict) else v(x, k)) for k, x in extra.items()}}
 
+# While the setup wizard is open, Fluxer lets ANY signed-in member finish it and become an admin.
+# Marking setup as done closes that. The first account still becomes the admin.
+SETUP_DONE = v("true", "Skips the setup wizard, which any member could finish to become an admin. Settings are at /admin")
+
 services = [
     svc("Fluxer", ICON, repo("edge"), {
         "PORT": v("8080", "Edge listen port"),
@@ -146,7 +150,8 @@ services = [
         "SVC_DEPENDENCY": SVC_DEP,
         "PORT": v("8080", "Listen port"), "FLUXER_API_PORT": v("8080", "Listen port"),
         "FLUXER_POSTGRES_MAX_CONNECTIONS": v("20", "Postgres pool size"),
-        "FLUXER_API_PRESIGNED_ATTACHMENT_UPLOADS_ENABLED": v("true", "Presigned attachment uploads")},
+        "FLUXER_API_PRESIGNED_ATTACHMENT_UPLOADS_ENABLED": v("true", "Presigned attachment uploads"),
+        "FLUXER_INSTANCE_SETUP_CONFIGURED": SETUP_DONE},
         start=node_start("AppEntrypoint.js"), health="/_health"),
     svc("worker", ICON, repo("api"), common(
         FLUXER_VAPID_SEED=v("${{Fluxer.FLUXER_VAPID_SEED}}", "Seed for the derived VAPID keypair"),
@@ -154,7 +159,8 @@ services = [
         SVC_DEPENDENCY=SVC_DEP,
         FLUXER_API_WORKER_MODE=v("all_lanes", "Run every job lane"),
         FLUXER_API_WORKER_ENABLE_CRON_SCHEDULER=v("true", "Run cron jobs"),
-        FLUXER_POSTGRES_MAX_CONNECTIONS=v("15", "Postgres pool size")),
+        FLUXER_POSTGRES_MAX_CONNECTIONS=v("15", "Postgres pool size"),
+        FLUXER_INSTANCE_SETUP_CONFIGURED=SETUP_DONE),
         start=node_start("WorkerEntrypoint.js")),
     svc("gateway", ICON, img("gateway"), common(
         PORT=v("8080", "Listen port"), FLUXER_GATEWAY_PORT=v("8080", "Listen port"),

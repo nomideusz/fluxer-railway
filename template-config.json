@@ -419,6 +419,11 @@
      "defaultValue": "true",
      "description": "Presigned attachment uploads",
      "isOptional": false
+    },
+    "FLUXER_INSTANCE_SETUP_CONFIGURED": {
+     "defaultValue": "true",
+     "description": "Skips the setup wizard, which any member could finish to become an admin. Settings are at /admin",
+     "isOptional": false
     }
    }
   },
@@ -733,6 +738,11 @@
     "FLUXER_POSTGRES_MAX_CONNECTIONS": {
      "defaultValue": "15",
      "description": "Postgres pool size",
+     "isOptional": false
+    },
+    "FLUXER_INSTANCE_SETUP_CONFIGURED": {
+     "defaultValue": "true",
+     "description": "Skips the setup wizard, which any member could finish to become an admin. Settings are at /admin",
      "isOptional": false
     }
    }
